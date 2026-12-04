@@ -29,7 +29,7 @@ docker compose version
 Clone repository:
 
 ```bash
-git clone <REPOSITORY_URL>
+git clone https://github.com/AzureSenti/THHTLab2ETL.git
 ```
 
 Di chuyển vào thư mục dự án:
@@ -645,7 +645,16 @@ __pycache__/
 *.pyc
 logs/
 ```
+## 11. Tiến độ và tài liệu
 
+Kiểm tra tiến độ hiện tại:
+```text
+Checklist.md
+```
+Tài liệu:
+```text
+docs/
+```
 
 ---
 
