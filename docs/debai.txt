@@ -1,0 +1,20 @@
+I. HƯỚNG DẪN THỰC HIỆN
+Mục đích. Vận dụng kiến thức tích hợp dữ liệu, tích hợp ứng dụng, middleware, kiến trúc hệ thống và quy trình nghiệp vụ để giải quyết một bài toán có trao đổi thông tin giữa các thành phần độc lập.
+
+Tổ chức. Mỗi nhóm thực hiện một chủ đề được phân công. Nhóm chủ động phân chia nhiệm vụ; từng thành viên cần hiểu sơ đồ kiến trúc, luồng dữ liệu và cơ chế tích hợp của toàn bộ demo.
+
+Phạm vi. Ưu tiên mô hình thử nghiệm nhỏ, có thể chạy lại và chứng minh đúng nguyên lý. Không yêu cầu xây dựng hệ thống thương mại hoàn chỉnh. Có thể sử dụng máy ảo VMware Workstation, Python, MySQL, Postman, RabbitMQ hoặc Odoo Community nếu phù hợp với chủ đề.
+
+Sản phẩm nộp. (1) Báo cáo có mô tả bài toán, kiến thức cần vận dụng, kiến trúc và luồng dữ liệu; (2) mã nguồn/tệp cấu hình và dữ liệu giả lập; (3) hướng dẫn cài đặt, chạy lại demo; (4) bằng chứng kiểm thử và nhận xét kết quả.
+
+Yêu cầu chung. Demo phải có hoạt động trao đổi dữ liệu/thông điệp thực tế giữa các thành phần, không chỉ là hình ảnh giao diện. Ít nhất một tình huống lỗi hoặc ngoại lệ phải được kiểm thử. Dữ liệu thử nghiệm là dữ liệu giả lập; không sử dụng dữ liệu cá nhân thực tế khi chưa được phép.
+
+Sử dụng công cụ AI. Được phép tham khảo để tìm hiểu lý thuyết, hỗ trợ viết mã và gỡ lỗi; nhóm phải tự kiểm tra tính đúng đắn, có khả năng giải thích và điều chỉnh giải pháp đã nộp. Khuyến khích nêu ngắn gọn các công cụ hỗ trợ đã sử dụng.
+
+
+II.Chủ đề: Xây dựng quy trình ETL để đồng bộ và chuẩn hóa dữ liệu
+1. Mục tiêu và kiến thức cần trình bày: Quy trình ETL (Extract–Transform–Load), làm sạch dữ liệu, Data Mapping, phát hiện dữ liệu trùng lặp, kiểm tra chất lượng dữ liệu; so sánh ETL viết bằng script với công cụ ETL triển khai tại chỗ và trên nền tảng đám mây.
+
+2. Bài toán và yêu cầu thực hiện: Chuẩn bị hai nguồn dữ liệu khác định dạng, ví dụ tệp CSV sinh viên và cơ sở dữ liệu MySQL thanh toán. Xây dựng chương trình ETL bằng Python để trích xuất, chuẩn hóa mã sinh viên và ngày tháng, xử lý bản ghi sai/trùng và nạp vào một cơ sở dữ liệu tổng hợp. Quy định khóa định danh, chính sách cập nhật dữ liệu và nhật ký bản ghi bị loại.
+
+3. Sản phẩm và kết quả cần đạt: Sử dụng ít nhất 50 bản ghi, bao gồm dữ liệu hợp lệ, sai định dạng và trùng lặp; lưu kết quả từng bước ETL; chạy quy trình ít nhất hai lần và chứng minh không tạo thêm bản ghi trùng không mong muốn.
