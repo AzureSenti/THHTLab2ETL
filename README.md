@@ -425,9 +425,23 @@ File có 60 bản ghi và 1 dòng tiêu đề, vì vậy kết quả mong đợi
 
 ## 7. Chạy chương trình ETL và kiểm thử
 
-Hiện tại các module **Extract**, **Transform**, **Validation** và **Load** đã được triển khai và kiểm thử thông qua các script trong `tests/`. File `src/main.py` (điều phối toàn bộ pipeline kèm `etl_runs`, `etl_logs`, `etl_quality_reports`) đang được hoàn thiện.
+### 7.1. Chạy toàn bộ pipeline Python ETL
 
-### 7.1. Kiểm thử Extract
+```bash
+uv run python -m src.main
+```
+
+Lệnh này thực hiện trọn vẹn quy trình:
+1. Tạo `run_id` mới trong `etl_runs` (`RUNNING`).
+2. **Extract** từ `students.csv`, `etl_source.majors`, `etl_source.source_payments`.
+3. **Transform** chuẩn hóa dữ liệu.
+4. **Validation** phân tách dữ liệu hợp lệ và dữ liệu bị từ chối.
+5. **Load** dữ liệu hợp lệ vào `etl_target` (`majors`, `students`, `payments`) bằng UPSERT và lưu bản ghi bị từ chối vào `etl_rejected_records` theo `run_id`.
+6. **Quality & Logging** lưu báo cáo chất lượng vào `etl_quality_reports`, nhật ký vào `etl_logs` và cập nhật trạng thái `SUCCESS`/`FAILED` trong `etl_runs`.
+
+### 7.2. Kiểm thử từng module
+
+#### Kiểm thử Extract
 
 ```bash
 uv run python -m tests.test_extract
@@ -443,7 +457,7 @@ Majors extracted: 6
 Payments extracted: 180
 ```
 
-### 7.2. Kiểm thử Transform
+#### Kiểm thử Transform
 
 ```bash
 uv run python -m tests.test_transform
@@ -455,7 +469,7 @@ Kết quả mong đợi:
 ALL TRANSFORM TESTS PASSED
 ```
 
-### 7.3. Kiểm thử Validation
+#### Kiểm thử Validation
 
 ```bash
 uv run python -m tests.test_validation
@@ -482,7 +496,7 @@ Rejected records: 6
 
 Các bản ghi bị từ chối là dữ liệu lỗi được cài đặt trong bộ dữ liệu kiểm thử. Không tự ý sửa CSV để làm cho tất cả bản ghi hợp lệ.
 
-### 7.4. Kiểm thử Load
+#### Kiểm thử Load
 
 Script kiểm thử Load chạy tuần tự Extract → Transform → Validation → Load dữ liệu hợp lệ vào `etl_target` (`majors`, `students`, `payments`) và lưu các bản ghi bị từ chối vào `etl_target.etl_rejected_records`:
 
@@ -500,9 +514,15 @@ Payments: 174
 Rejected records:  18
 ```
 
-> **Lưu ý:** Nếu chạy `test_load` nhiều lần liên tiếp khi chưa reset `etl_target`, các bảng `majors`, `students`, `payments` dùng UPSERT nên không bị trùng, nhưng `etl_rejected_records` sẽ ghi thêm bản ghi từ chối mới mỗi lần chạy. Nên reset target trước khi test lại từ đầu (xem mục 9).
+#### Kiểm thử Tracking & Data Quality
 
-### 7.5. Về `pytest`
+```bash
+uv run python -m tests.test_tracking_and_quality
+```
+
+Kết quả mong đợi: `ALL TRACKING & QUALITY TESTS PASSED`.
+
+### 7.3. Về `pytest`
 
 Hiện tại các file trong `tests/` đang viết dưới dạng script có hàm `main()`, chưa chuyển sang test function chuẩn `pytest` (`test_*()`), đồng thời `pyproject.toml` chưa cấu hình `pythonpath = ["."]`. Vì vậy, hiện tại hãy chạy kiểm thử bằng `uv run python -m tests.test_<module>` như các mục trên. Khi đã tổ chức lại theo chuẩn `pytest`, có thể chạy:
 
