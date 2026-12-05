@@ -1,4 +1,6 @@
+import json
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
 import pandas as pd
@@ -217,3 +219,129 @@ def load_payments(df: pd.DataFrame) -> int:
         ),
         update_etl_timestamp=True,
     )
+
+
+def _json_safe(value):
+    """Chuyển dữ liệu Pandas/Python thành kiểu có thể lưu JSON."""
+
+    if value is None or value is pd.NA or value is pd.NaT:
+        return None
+
+    if isinstance(value, dict):
+        return {
+            str(key): _json_safe(item)
+            for key, item in value.items()
+        }
+
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+
+    if isinstance(value, (pd.Timestamp, datetime, date)):
+        return value.isoformat()
+
+    if isinstance(value, Decimal):
+        return str(value)
+
+    if hasattr(value, "item"):
+        return _json_safe(value.item())
+
+    if pd.isna(value):
+        return None
+
+    return value
+
+
+def load_rejected_records(
+    df: pd.DataFrame,
+    source_name: str,
+    source_key_column: str,
+    run_id: int | None = None,
+) -> int:
+    """
+    Lưu các bản ghi bị Validation từ chối.
+
+    Args:
+        df: DataFrame chứa các bản ghi bị từ chối.
+        source_name: Tên nguồn dữ liệu.
+        source_key_column: Cột định danh bản ghi.
+        run_id: ID lần chạy ETL, có thể None ở giai đoạn kiểm thử.
+
+    Returns:
+        Số bản ghi đã lưu.
+    """
+
+    if df.empty:
+        print(f"[REJECTED] {source_name}: Không có bản ghi bị từ chối.")
+        return 0
+
+    required_columns = [
+        source_key_column,
+        "validation_errors",
+    ]
+
+    missing_columns = [
+        column
+        for column in required_columns
+        if column not in df.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"DataFrame {source_name} thiếu cột: "
+            f"{', '.join(missing_columns)}"
+        )
+
+    rows = []
+
+    for record in df.to_dict(orient="records"):
+        errors = record["validation_errors"]
+
+        if isinstance(errors, (list, tuple)):
+            reject_reason = "; ".join(str(error) for error in errors)
+        else:
+            reject_reason = str(errors)
+
+        if not reject_reason.strip():
+            raise ValueError(
+                f"Bản ghi {record[source_key_column]} "
+                "không có lý do từ chối."
+            )
+
+        record_data = {
+            key: _json_safe(value)
+            for key, value in record.items()
+        }
+
+        rows.append({
+            "run_id": run_id,
+            "source_name": source_name,
+            "source_key": (
+                None
+                if _json_safe(record[source_key_column]) is None
+                else str(record[source_key_column])
+            ),
+            "record_data": json.dumps(
+                record_data,
+                ensure_ascii=False,
+            ),
+            "reject_reason": reject_reason,
+        })
+
+    engine = get_target_engine()
+
+    metadata = MetaData()
+    table = Table(
+        "etl_rejected_records",
+        metadata,
+        autoload_with=engine,
+    )
+
+    with engine.begin() as connection:
+        connection.execute(table.insert(), rows)
+
+    print(
+        f"[REJECTED] {source_name}: "
+        f"{len(rows)} bản ghi đã được lưu."
+    )
+
+    return len(rows)
