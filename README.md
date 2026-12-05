@@ -661,7 +661,7 @@ LEFT JOIN etl_target.students s ON p.student_code = s.student_code
 WHERE s.student_code IS NULL;               -- 0
 ```
 
-Chạy lại workflow lần thứ hai: số bản ghi nghiệp vụ trong `majors/students/payments` không đổi, mỗi lần chạy chỉ thêm một dòng `etl_runs` mới cùng log, rejected records và quality report tương ứng. Nhánh lỗi đã được kiểm chứng: khi một pipeline không chạy được, workflow gọi action `Mark run FAILED`, ghi log `ERROR` và cập nhật `etl_runs.run_status = 'FAILED'` trước khi abort. Chi tiết kết quả và minh chứng nằm trong `docs/apache-hop-verification.md`.
+Chạy lại workflow lần thứ hai: số bản ghi nghiệp vụ trong `majors/students/payments` không đổi, mỗi lần chạy chỉ thêm một dòng `etl_runs` mới cùng log, rejected records và quality report tương ứng. Nhánh lỗi đã được kiểm chứng: khi một pipeline không chạy được, workflow gọi action `Mark run FAILED`, ghi log `ERROR` và cập nhật `etl_runs.run_status = 'FAILED'` trước khi abort. Chi tiết kết quả và minh chứng nằm trong `docs/apache-hop-verification.md`. Checklist kiểm tra và chụp ảnh minh chứng nằm trong `docs/evidence/README.md`; kết quả mẫu của `run_id = 18` nằm trong `docs/evidence/run-18-evidence.md`.
 
 #### Lỗi thường gặp: biến `${ETL_DB_HOST}` chưa được phân giải
 

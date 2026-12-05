@@ -4,6 +4,8 @@
 
 **Môi trường:** Docker Compose project `thhtlab2etl`, MySQL container `etl-mysql`, Apache Hop Web 2.20.0 container `etl-hop-web`, Hop project `thhtlab2etl`, environment `local`, run configuration `local`.
 
+> Checklist kiểm tra và chụp ảnh minh chứng: `docs/evidence/README.md`. Kết quả mẫu của lần chạy `run_id = 18`: `docs/evidence/run-18-evidence.md`; output SQL thô: `docs/evidence/sql-verification-output.txt`.
+
 ## 1. Thành phần đã triển khai
 
 | Thành phần | Đường dẫn |

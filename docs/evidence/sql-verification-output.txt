@@ -1,0 +1,40 @@
+section
+=== 1. RUN SUMMARY ===
+run_id	pipeline_name	run_status	source_count	accepted_count	warning_count	rejected_count	loaded_count	started_at	finished_at
+18	apache_hop_20261205_110409_554_218967	SUCCESS	246	228	0	18	228	2026-12-05 11:04:09	2026-12-05 11:04:10
+section
+=== 2. LOGS ===
+log_id	step_name	log_level	message
+68	EXTRACT	INFO	Trích xuất hoàn tất: students=60, majors=6, payments=180 (tổng=246).
+69	VALIDATION	INFO	Xác thực hoàn tất: hợp lệ=228, bị từ chối=18.
+70	LOAD	INFO	Nạp dữ liệu hoàn tất: đã nạp=228, bản ghi từ chối đã lưu=18.
+71	QUALITY	INFO	Đã lưu 9 chỉ số chất lượng dữ liệu.
+72	PIPELINE	INFO	Pipeline Apache Hop hoàn tất (SUCCESS).
+section
+=== 3. QUALITY REPORT ===
+report_id	metric_name	metric_value	details
+100	overall_total_records	246.00	{"majors": 6, "payments": 180, "students": 60}
+101	overall_valid_records	228.00	{"majors": 6, "payments": 174, "students": 48}
+102	overall_rejected_records	18.00	{"majors": 0, "payments": 6, "students": 12}
+103	overall_validity_rate	92.68	{"majors": 100.00, "payments": 96.67, "students": 80.00}
+104	duplicate_records	4.00	{"majors": 0, "payments": 0, "students": 4}
+105	majors_validity_rate	100.00	{"dataset": "majors", "total_records": 6, "valid_records": 6, "rejected_records": 0, "duplicate_records": 0}
+106	students_validity_rate	80.00	{"dataset": "students", "total_records": 60, "valid_records": 48, "rejected_records": 12, "duplicate_records": 4}
+107	payments_validity_rate	96.67	{"dataset": "payments", "total_records": 180, "valid_records": 174, "rejected_records": 6, "duplicate_records": 0}
+108	validation_error_summary	19.00	{"by_dataset": {"majors": 0, "payments": 6, "students": 13}}
+section
+=== 4. REJECTED RECORDS BY SOURCE ===
+source_name	rejected_records
+payments	6
+students	12
+section
+=== 5. TARGET COUNTS ===
+dataset	total
+majors	6
+students	48
+payments	174
+section
+=== 6. FOREIGN KEY CHECKS ===
+check_name	violations
+students_without_major	0
+payments_without_student	0
