@@ -38,12 +38,6 @@ Di chuyển vào thư mục dự án:
 cd THHTLab2ETL
 ```
 
-Nếu đã có mã nguồn:
-
-```bash
-cd THHTLab2ETL
-```
-
 Tất cả các lệnh trong tài liệu này được thực hiện tại thư mục gốc dự án.
 
 ## 3. Thiết lập môi trường Python
