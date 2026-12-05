@@ -47,6 +47,8 @@ Hai lần chạy liên tiếp (run_id 8 và 9) cho cùng kết quả:
 | `loaded_count` | 228 |
 | `run_status` | SUCCESS |
 
+Sau khi bổ sung cơ chế phân giải biến môi trường cho Hop Web UI (mục 7), chạy lại workflow cho kết quả `run_id = 17` với đúng các chỉ số trên; target vẫn giữ `majors = 6`, `students = 48`, `payments = 174` và 0 vi phạm khóa ngoại.
+
 Chi tiết theo dataset:
 
 | Dataset | Tổng | Hợp lệ | Bị từ chối | Trùng |
@@ -141,3 +143,27 @@ PIPELINE | ERROR | Workflow Apache Hop thất bại.
 - Việc kiểm tra `major` tồn tại và `student` tồn tại trong Hop dùng `DBLookup` trên target database. Với bộ dữ liệu thử nghiệm hiện tại, kết quả trùng khớp Python (kiểm tra trên tập valid của cùng lần chạy). Nếu cần mô phỏng tuyệt đối theo từng lần chạy trong kịch bản incremental, có thể bổ sung bảng tạm hoặc truyền danh sách valid codes giữa các pipeline.
 - `validation_error_summary` trong Hop lấy từ JSON `validation_errors` của rejected records; giá trị tổng và theo dataset khớp Python. Phần `details.by_type` chi tiết theo từng câu lỗi không được tái tạo đầy đủ như Python.
 - AWS Glue/cloud không nằm trong phạm vi triển khai và kiểm chứng của bài Lab.
+
+## 7. Troubleshooting: chạy từ Hop Web UI báo biến chưa phân giải
+
+**Hiện tượng:**
+
+```text
+Failed to parse the host:port pair '${ETL_DB_HOST}:${ETL_DB_PORT}'
+Error connecting to database [${ETL_TARGET_DATABASE}]
+```
+
+**Nguyên nhân:** phiên Hop Web UI chạy với environment rỗng (chưa chọn `local`), nên các biến trong `hop/environments/local.json` không được nạp.
+
+**Cách khắc phục đã áp dụng:**
+
+1. Chọn environment `local` trên thanh công cụ của Hop Web trước khi Run.
+2. `hop-init` tạo sẵn lifecycle environment `local` và bật `HOP_IMPORT_ENVIRONMENT_VARIABLES=Y`.
+3. `docker-compose.yaml` truyền sẵn các biến `ETL_DB_HOST`, `ETL_DB_PORT`, `ETL_DB_USER`, `ETL_DB_PASSWORD`, `ETL_SOURCE_DATABASE`, `ETL_TARGET_DATABASE`, `DATA_INPUT_FOLDER` vào container `hop-web`. Khi environment không được chọn, Hop phân giải `${VAR}` từ biến môi trường OS.
+4. Sau khi thêm/sửa lifecycle environment, khởi động lại `hop-web` để UI nạp lại danh sách environment:
+
+   ```bash
+   docker compose restart hop-web
+   ```
+
+**Kiểm chứng:** chạy `00_start_run.hpl` khi `local.json` chỉ còn các biến database name và truyền `ETL_DB_*` bằng biến môi trường OS — pipeline kết nối MySQL và tạo `etl_runs` thành công.

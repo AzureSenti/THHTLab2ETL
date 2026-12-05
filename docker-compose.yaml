@@ -35,10 +35,18 @@ services:
       - -c
       - |
         set -e
+        HOP_CONF=/usr/local/tomcat/webapps/ROOT/hop-conf.sh
         chown -R 501:501 /hop/config /hop/audit
-        if ! grep -q '"defaultProject"[[:space:]]*:[[:space:]]*"thhtlab2etl"' /hop/config/hop-config.json 2>/dev/null; then
-          /usr/local/tomcat/webapps/ROOT/hop-conf.sh -dp=thhtlab2etl -de=local >/dev/null 2>&1 || true
-        fi
+        # Default project and lifecycle environment. Both commands are idempotent:
+        # hop-conf exits with an error when the value already exists.
+        "$$HOP_CONF" -dp=thhtlab2etl -de=local >/dev/null 2>&1 || true
+        "$$HOP_CONF" -ec -e=local -ep=thhtlab2etl \
+          -eg=/hop/environments/local.json \
+          -eu="Apache Hop docker container" >/dev/null 2>&1 || true
+        # Let $${VAR} resolve OS environment variables as a fallback. This keeps
+        # runs working from Hop Web even when no lifecycle environment is
+        # selected in the UI session.
+        "$$HOP_CONF" -sv=HOP_IMPORT_ENVIRONMENT_VARIABLES=Y >/dev/null 2>&1 || true
         chown -R 501:501 /hop/config /hop/audit
     environment:
       HOP_CONFIG_FOLDER: /hop/config
@@ -48,6 +56,7 @@ services:
     volumes:
       - hop_config:/hop/config
       - hop_audit:/hop/audit
+      - ./hop/environments:/hop/environments:ro
 
   hop-web:
     image: apache/hop-web:2.20.0
@@ -72,6 +81,17 @@ services:
       HOP_ENVIRONMENT_CONFIG_FILE_NAME_PATHS: /hop/environments/local.json
       HOP_SHARED_JDBC_FOLDERS: /usr/local/tomcat/jdbc-drivers,/hop/jdbc
       HOP_WEB_SECURITY_MODE: NONE
+      # Fallback values for `${VAR}` resolution when a GUI session has no
+      # lifecycle environment selected. The `local` environment still takes
+      # precedence when it is active.
+      HOP_IMPORT_ENVIRONMENT_VARIABLES: "Y"
+      ETL_DB_HOST: mysql
+      ETL_DB_PORT: "3306"
+      ETL_DB_USER: root
+      ETL_DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      ETL_SOURCE_DATABASE: etl_source
+      ETL_TARGET_DATABASE: etl_target
+      DATA_INPUT_FOLDER: /hop/data/input
 
     volumes:
       - hop_config:/hop/config

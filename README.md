@@ -302,7 +302,15 @@ docker compose up -d
 docker compose ps
 ```
 
-Lần khởi động đầu tiên, service `hop-init` sẽ tự chuyển quyền volume cấu hình cho user `hop` (UID 501), đặt project mặc định `thhtlab2etl` và environment `local` trước khi `hop-web` chạy. Trên các lần sau, `hop-init` chỉ chạy lại rất nhanh và thoát.
+Lần khởi động đầu tiên, service `hop-init` sẽ tự chuyển quyền volume cấu hình cho user `hop` (UID 501), đặt project mặc định `thhtlab2etl`, tạo lifecycle environment `local` trỏ tới `hop/environments/local.json` và bật cơ chế đọc biến môi trường OS (`HOP_IMPORT_ENVIRONMENT_VARIABLES=Y`). Trên các lần sau, `hop-init` chỉ chạy lại rất nhanh và thoát.
+
+Dịch vụ `hop-web` cũng được truyền sẵn các biến `ETL_DB_HOST`, `ETL_DB_PORT`, `ETL_DB_USER`, `ETL_DB_PASSWORD`, `ETL_SOURCE_DATABASE`, `ETL_TARGET_DATABASE`, `DATA_INPUT_FOLDER`. Nhờ vậy, khi chạy workflow từ Hop Web UI mà chưa chọn environment, các biến `${...}` vẫn được phân giải thay vì lỗi `Failed to parse the host:port pair '${ETL_DB_HOST}:${ETL_DB_PORT}'`.
+
+> **Lưu ý khi chạy từ Hop Web UI:** trên thanh công cụ của Hop Web, chọn environment `local` trước khi bấm Run để dùng đúng file `hop/environments/local.json`. Nếu mục environment đang để trống, Hop vẫn chạy được nhờ các biến môi trường OS nói trên. Nếu vừa thêm/sửa lifecycle environment, hãy khởi động lại `hop-web` để giao diện nạp lại danh sách environment:
+>
+> ```bash
+> docker compose restart hop-web
+> ```
 
 Xem log Hop:
 
@@ -654,6 +662,30 @@ WHERE s.student_code IS NULL;               -- 0
 ```
 
 Chạy lại workflow lần thứ hai: số bản ghi nghiệp vụ trong `majors/students/payments` không đổi, mỗi lần chạy chỉ thêm một dòng `etl_runs` mới cùng log, rejected records và quality report tương ứng. Nhánh lỗi đã được kiểm chứng: khi một pipeline không chạy được, workflow gọi action `Mark run FAILED`, ghi log `ERROR` và cập nhật `etl_runs.run_status = 'FAILED'` trước khi abort. Chi tiết kết quả và minh chứng nằm trong `docs/apache-hop-verification.md`.
+
+#### Lỗi thường gặp: biến `${ETL_DB_HOST}` chưa được phân giải
+
+Nếu log Hop Web có dạng:
+
+```text
+Failed to parse the host:port pair '${ETL_DB_HOST}:${ETL_DB_PORT}'
+Error connecting to database [${ETL_TARGET_DATABASE}]
+```
+
+thì phiên Hop Web UI đang chạy với environment rỗng (chưa chọn `local`). Cách khắc phục:
+
+1. Chọn environment `local` trên thanh công cụ của Hop Web trước khi Run.
+2. Nếu vừa thêm environment `local` khi `hop-web` đang chạy, khởi động lại để nạp lại cấu hình:
+
+   ```bash
+   docker compose restart hop-web
+   ```
+
+3. Cấu hình `docker-compose.yaml` hiện tại đã bật `HOP_IMPORT_ENVIRONMENT_VARIABLES=Y` và truyền sẵn các biến `ETL_*`, nên workflow vẫn chạy được kể cả khi UI không chọn environment. Nếu vẫn lỗi, kiểm tra biến môi trường trong container:
+
+   ```bash
+   docker exec etl-hop-web env | grep -E 'ETL_|HOP_IMPORT'
+   ```
 
 ## 8. Các lệnh Docker và MySQL thường dùng
 
