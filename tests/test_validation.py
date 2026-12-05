@@ -25,11 +25,9 @@ def print_result(name, result):
 
     if not result.rejected.empty:
         print("\nRejected records:")
-        print(
-            result.rejected[
-                ["validation_errors"]
-            ].to_string(index=False)
-        )
+        print("validation_errors")
+        for errors in result.rejected["validation_errors"]:
+            print(errors)
 
 
 def main():
