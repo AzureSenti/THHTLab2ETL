@@ -147,6 +147,8 @@ Không chia sẻ mật khẩu thật khi gửi output cho các thành viên khá
 
 ## 5. Khởi động MySQL bằng Docker
 
+> **Lưu ý:** Docker Compose của dự án đặt tên project là `thhtlab2etl`. Container `etl-mysql` và volume `thhtlab2etl_etl_mysql_data` phải thuộc project này. Nếu máy từng chạy dự án ở thư mục khác, cần dừng project cũ và chuyển dữ liệu volume sang trước khi khởi động lại.
+
 ### 5.1. Khởi động container
 
 Tại thư mục gốc dự án:
@@ -263,6 +265,65 @@ with engine.connect() as conn:
     print('Target connection successful!')
     print('Database:', conn.exec_driver_sql('SELECT DATABASE()').scalar())
 "
+```
+
+### 5.5. Apache Hop Web (Docker)
+
+Docker Compose cấu hình thêm dịch vụ `hop-web` để thiết kế pipeline Apache Hop trên trình duyệt:
+
+| Thành phần | Giá trị |
+|---|---|
+| Image | `apache/hop-web:2.20.0` |
+| Container | `etl-hop-web` |
+| URL | `http://localhost:8080/ui` |
+| Project | `thhtlab2etl` |
+| JDBC driver | MySQL Connector/J 9.4.0 trong `hop/jdbc/` |
+
+**Chuẩn bị JDBC driver MySQL** (file jar không commit lên Git):
+
+```bash
+mkdir -p hop/jdbc
+curl -fL -o hop/jdbc/mysql-connector-j-9.4.0.jar \
+  https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.4.0/mysql-connector-j-9.4.0.jar
+```
+
+**Tạo file môi trường local từ file mẫu:**
+
+```bash
+cp hop/environments/local.example.json hop/environments/local.json
+```
+
+Sau đó điền `ETL_DB_PASSWORD` bằng mật khẩu MySQL trong `.env`. File `local.json` đã được `.gitignore`, không commit lên Git và cần có trước khi khởi động Hop.
+
+**Khởi động toàn bộ dịch vụ:**
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Lần khởi động đầu tiên, service `hop-init` sẽ tự chuyển quyền volume cấu hình cho user `hop` (UID 501), đặt project mặc định `thhtlab2etl` và environment `local` trước khi `hop-web` chạy. Trên các lần sau, `hop-init` chỉ chạy lại rất nhanh và thoát.
+
+Xem log Hop:
+
+```bash
+docker logs -f etl-hop-web
+```
+
+Truy cập `http://localhost:8080/ui` để mở Hop Web. Cấu hình hiện tại chạy ở chế độ `NONE` (không đăng nhập), chỉ phù hợp cho môi trường local.
+
+**Kết nối MySQL từ Hop:**
+
+- Hop chạy trong Docker network nên dùng host `mysql`, port `3306`.
+- Không dùng `127.0.0.1:3307` vì đó là địa chỉ MySQL từ máy host.
+- Metadata connection có sẵn: `etl_source` và `etl_target` trong `hop/projects/thhtlab2etl/metadata/rdbms/`.
+- Giá trị kết nối được nạp từ `hop/environments/local.json`.
+- Run configuration `local` cho pipeline và workflow nằm trong `hop/projects/thhtlab2etl/metadata/pipeline-run-configuration/` và `.../workflow-run-configuration/`.
+
+Kiểm tra Hop Web:
+
+```bash
+curl -I http://localhost:8080/ui
 ```
 
 ## 6. Nạp dữ liệu ban đầu vào MySQL
@@ -524,6 +585,76 @@ Hiện tại các file trong `tests/` đang viết dưới dạng script có hà
 uv run python -m pytest -v
 ```
 
+### 7.4. Chạy ETL bằng Apache Hop
+
+Project Hop `thhtlab2etl` đã có sẵn đầy đủ pipeline và workflow tương đương Python ETL:
+
+| File | Vai trò |
+|---|---|
+| `hop/projects/thhtlab2etl/pipelines/00_start_run.hpl` | Tạo dòng `RUNNING` trong `etl_runs`, lấy `run_id` và gán `ETL_RUN_ID` cho workflow |
+| `hop/projects/thhtlab2etl/pipelines/10_load_majors.hpl` | Extract → normalize → validate → UPSERT `majors`, lưu rejected records |
+| `hop/projects/thhtlab2etl/pipelines/20_load_students.hpl` | Đọc `students.csv` → normalize → kiểm tra trùng/major → validate → UPSERT `students` |
+| `hop/projects/thhtlab2etl/pipelines/30_load_payments.hpl` | Extract → normalize → kiểm tra trùng/student → validate → UPSERT `payments` |
+| `hop/projects/thhtlab2etl/workflows/etl_apache_hop.hwf` | Điều phối 4 pipeline, ghi `etl_logs`, `etl_quality_reports`, cập nhật `etl_runs` và xử lý nhánh `FAILED` |
+
+Chạy toàn bộ workflow từ CLI trong container Hop:
+
+```bash
+docker exec etl-hop-web sh -c \
+  '/usr/local/tomcat/webapps/ROOT/hop-run.sh \
+   -j=thhtlab2etl -e=local -r=local \
+   -f=/hop/projects/thhtlab2etl/workflows/etl_apache_hop.hwf -l=MINIMAL'
+```
+
+Hoặc mở Hop Web tại `http://localhost:8080/ui`, chọn project `thhtlab2etl`, mở workflow `etl_apache_hop.hwf` và bấm Run với run configuration `local`.
+
+Kết quả mong đợi (giống Python ETL):
+
+```text
+source_count   = 246
+accepted_count = 228
+rejected_count = 18
+loaded_count   = 228
+```
+
+Kiểm chứng nhanh sau khi chạy:
+
+```sql
+SELECT run_id, run_status, source_count, accepted_count,
+       rejected_count, loaded_count
+FROM etl_target.etl_runs
+ORDER BY run_id DESC
+LIMIT 1;
+
+SELECT step_name, log_level, message
+FROM etl_target.etl_logs
+WHERE run_id = (SELECT MAX(run_id) FROM etl_target.etl_runs)
+ORDER BY log_id;
+
+SELECT metric_name, metric_value, details
+FROM etl_target.etl_quality_reports
+WHERE run_id = (SELECT MAX(run_id) FROM etl_target.etl_runs)
+ORDER BY report_id;
+```
+
+Kiểm tra tính đúng và chống trùng:
+
+```sql
+SELECT COUNT(*) FROM etl_target.majors;    -- 6
+SELECT COUNT(*) FROM etl_target.students;  -- 48
+SELECT COUNT(*) FROM etl_target.payments;  -- 174
+
+SELECT COUNT(*) FROM etl_target.students s
+LEFT JOIN etl_target.majors m ON s.major_code = m.major_code
+WHERE m.major_code IS NULL;                 -- 0
+
+SELECT COUNT(*) FROM etl_target.payments p
+LEFT JOIN etl_target.students s ON p.student_code = s.student_code
+WHERE s.student_code IS NULL;               -- 0
+```
+
+Chạy lại workflow lần thứ hai: số bản ghi nghiệp vụ trong `majors/students/payments` không đổi, mỗi lần chạy chỉ thêm một dòng `etl_runs` mới cùng log, rejected records và quality report tương ứng. Nhánh lỗi đã được kiểm chứng: khi một pipeline không chạy được, workflow gọi action `Mark run FAILED`, ghi log `ERROR` và cập nhật `etl_runs.run_status = 'FAILED'` trước khi abort. Chi tiết kết quả và minh chứng nằm trong `docs/apache-hop-verification.md`.
+
 ## 8. Các lệnh Docker và MySQL thường dùng
 
 Khởi động MySQL:
@@ -538,10 +669,28 @@ Kiểm tra container:
 docker compose ps
 ```
 
-Xem log:
+Xem log MySQL:
 
 ```bash
 docker logs etl-mysql
+```
+
+Xem log Hop:
+
+```bash
+docker logs -f etl-hop-web
+```
+
+Khởi động riêng Hop Web:
+
+```bash
+docker compose up -d hop-web
+```
+
+Khởi động lại Hop Web:
+
+```bash
+docker compose restart hop-web
 ```
 
 Dừng container:

@@ -4,18 +4,23 @@
 
 ### 1.1. Mục tiêu
 
-Lab nghiên cứu, triển khai và so sánh ba phương pháp xây dựng hệ thống
+Lab nghiên cứu, triển khai và so sánh hai phương pháp xây dựng hệ thống
 ETL:
 
 1.  **Python ETL:** xây dựng pipeline ETL bằng Python.
 2.  **Apache Hop:** xây dựng pipeline bằng Apache Hop theo hướng
     on-premises.
-3.  **AWS Glue:** triển khai ETL trên nền tảng cloud.
 
 Dữ liệu sử dụng là dữ liệu giả lập về sinh viên và thanh toán học phí.
 Phiên bản Python được triển khai trước; sau đó cùng dữ liệu đầu vào và
-quy tắc nghiệp vụ sẽ được tái sử dụng cho Apache Hop và AWS Glue để so
-sánh công bằng.
+quy tắc nghiệp vụ sẽ được tái sử dụng cho Apache Hop để so sánh công
+bằng.
+
+> **Ghi chú phạm vi:** Nhóm chưa đủ khả năng triển khai và kiểm chứng
+> giải pháp ETL trên nền tảng đám mây (AWS Glue) trong phạm vi bài Lab.
+> Vì vậy tài liệu và kết quả thực nghiệm chỉ gồm hai giải pháp: Python
+> ETL và Apache Hop (on-premises). Phần cloud được ghi nhận là hạn chế
+> và hướng phát triển, không đưa vào bảng so sánh thực nghiệm.
 
 ### 1.2. Mục tiêu kỹ thuật
 
@@ -699,19 +704,28 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 
 ### Giai đoạn 8 -- Apache Hop
 
+-   Cài đặt Hop Web bằng Docker (`apache/hop-web:2.20.0`).
+-   Cấu hình JDBC MySQL và metadata kết nối `etl_source`, `etl_target`.
 -   Xây dựng lại pipeline.
 -   Tái sử dụng quy tắc nghiệp vụ.
 -   Kiểm thử với cùng dữ liệu đầu vào.
 -   Ghi nhận cấu hình, kết quả và khó khăn triển khai.
 
-### Giai đoạn 9 -- AWS Glue
+> **Kết quả triển khai (2026-12-05):** Workflow `etl_apache_hop.hwf` đã chạy
+> thành công với 4 pipeline `00_start_run`, `10_load_majors`,
+> `20_load_students`, `30_load_payments`; kết quả trùng khớp Python ETL:
+> 246 bản ghi nguồn, 228 hợp lệ, 18 bị từ chối, 4 bản ghi trùng; target
+> giữ nguyên 6 majors / 48 students / 174 payments sau hai lần chạy liên
+> tiếp và không có vi phạm khóa ngoại. Workflow ghi đầy đủ `etl_logs`,
+> 9 chỉ số `etl_quality_reports` và cập nhật `etl_runs`; nhánh lỗi đã được
+> kiểm chứng với trạng thái `FAILED`. Chi tiết lệnh chạy nằm ở mục 7.4
+> trong `README.md`.
 
--   Thiết kế kiến trúc cloud.
--   Triển khai ETL job.
--   Kiểm thử cùng bộ dữ liệu và quy tắc.
--   Ghi nhận tài nguyên và chi phí phù hợp phạm vi Lab.
+> **Ghi chú:** Giai đoạn triển khai AWS Glue/cloud không được thực hiện
+> trong phạm vi hiện tại do nhóm chưa đủ khả năng và điều kiện triển
+> khai. Đây là hướng mở rộng, không phải kết quả thực nghiệm.
 
-### Giai đoạn 10 -- So sánh và báo cáo
+### Giai đoạn 9 -- So sánh và báo cáo
 
 -   So sánh kiến trúc.
 -   So sánh độ phức tạp triển khai.
@@ -720,32 +734,23 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 -   So sánh khả năng bảo trì và vận hành.
 -   Đưa ra kết luận.
 
-## 9. Tiêu chí so sánh ba giải pháp
+## 9. Tiêu chí so sánh hai giải pháp
 
-  -----------------------------------------------------------------------
-  Tiêu chí          Python            Apache Hop        AWS Glue
-  ----------------- ----------------- ----------------- -----------------
-  Chi phí           Môi trường local  On-premises       Cloud
+| Tiêu chí | Python ETL | Apache Hop |
+|---|---|---|
+| Chi phí | Môi trường local | On-premises |
+| Khả năng tùy chỉnh | Cao, theo code | Theo workflow |
+| Độ phức tạp triển khai | Theo code và môi trường | Theo cấu hình workflow |
+| Data validation | Tự xây dựng | Pipeline steps |
+| Logging | Python logging | Workflow logging |
+| Khả năng mở rộng | Phụ thuộc thiết kế và hạ tầng | Phụ thuộc hạ tầng |
+| Bảo trì | Theo source code | Theo workflow |
 
-  Khả năng tùy      Cao, theo code    Theo workflow     Theo job và dịch
-  chỉnh                                                 vụ
+> **Ghi chú:** AWS Glue/cloud không được đưa vào bảng so sánh vì nhóm
+> chưa đủ khả năng triển khai và kiểm chứng trong phạm vi bài Lab.
+> Việc so sánh với nền tảng cloud được xem là hướng phát triển.
 
-  Độ phức tạp triển Theo code và môi  Theo cấu hình     Theo cloud
-  khai              trường            workflow          infrastructure
-
-  Data validation   Tự xây dựng       Pipeline steps    Spark/Python
-                                                        logic
-
-  Logging           Python logging    Workflow logging  CloudWatch
-
-  Khả năng mở rộng  Phụ thuộc thiết   Phụ thuộc hạ tầng Cloud managed
-                    kế và hạ tầng                       
-
-  Bảo trì           Theo source code  Theo workflow     Theo job và cấu
-                                                        hình
-  -----------------------------------------------------------------------
-
-Để so sánh công bằng, cả ba giải pháp phải dùng:
+Để so sánh công bằng, cả hai giải pháp phải dùng:
 
 -   Cùng dữ liệu đầu vào.
 -   Cùng quy tắc Validation.
@@ -753,6 +758,30 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 -   Cùng yêu cầu đầu ra.
 -   Cùng cách thống kê kết quả.
 -   Điều kiện môi trường đo hiệu năng được ghi nhận rõ ràng.
+
+### 9.1. Kết quả thực nghiệm hai giải pháp
+
+| Chỉ số | Python ETL | Apache Hop |
+|---|---:|---:|
+| Tổng bản ghi nguồn | 246 | 246 |
+| Bản ghi hợp lệ | 228 | 228 |
+| Bản ghi bị từ chối | 18 | 18 |
+| Bản ghi trùng (students) | 4 | 4 |
+| Tỷ lệ hợp lệ tổng | 92.68% | 92.68% |
+| `majors` sau khi load | 6 | 6 |
+| `students` sau khi load | 48 | 48 |
+| `payments` sau khi load | 174 | 174 |
+| Vi phạm khóa ngoại | 0 | 0 |
+| Chạy lại không nhân đôi dữ liệu | Có | Có |
+| Lưu rejected records theo run | Có | Có |
+| Lưu quality report | Có | Có |
+| Cập nhật trạng thái SUCCESS/FAILED | Có | Có |
+
+Kết quả trên được thu thập cùng một bộ dữ liệu, cùng database `etl_source`
+và `etl_target`, cùng quy tắc nghiệp vụ. Khác biệt chính nằm ở cách triển
+khai: Python ETL dùng code và thư viện pandas/SQLAlchemy; Apache Hop dùng
+pipeline/workflow, transform kéo-thả và SQL action. Về mặt kết quả nghiệp
+vụ, hai giải pháp tương đương trong phạm vi dữ liệu thử nghiệm.
 
 ## 10. Những vấn đề cần xác nhận và kiểm soát
 
@@ -790,6 +819,9 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
     trúc đã thống nhất.
 7.  Khi thay đổi schema, cập nhật code và tài liệu liên quan.
 8.  Không xóa dữ liệu Source khi reset môi trường thử nghiệm.
+9.  **Giới hạn cloud:** nhóm chưa đủ khả năng triển khai AWS Glue/cloud
+    trong phạm vi bài Lab; không đưa kết quả cloud vào báo cáo thực
+    nghiệm. Cần ghi rõ giới hạn này khi so sánh hai giải pháp.
 
 ## Kết luận
 
@@ -798,9 +830,13 @@ Transform → Validation → Load, kèm kiểm soát chất lượng dữ liệu
 logging, xử lý lỗi và khả năng chạy lại an toàn.
 
 Sau khi Python ETL hoàn thiện, cùng thiết kế nghiệp vụ và bộ dữ liệu sẽ
-được dùng để triển khai Apache Hop và AWS Glue. Cuối cùng, ba phương
-pháp được so sánh theo cùng tiêu chí về kiến trúc, độ phức tạp, hiệu
-năng, khả năng mở rộng và bảo trì.
+được dùng để triển khai Apache Hop. Cuối cùng, hai phương pháp được so
+sánh theo cùng tiêu chí về kiến trúc, độ phức tạp, hiệu năng, khả năng
+mở rộng và bảo trì.
+
+Do nhóm chưa đủ khả năng triển khai trên nền tảng đám mây, AWS Glue
+không nằm trong phạm vi thực nghiệm và so sánh của tài liệu này; đây là
+hướng phát triển tiếp theo.
 
 Tài liệu này là bản định hướng thiết kế và lộ trình triển khai tổng thể;
 tiến độ thực hiện và kết quả kiểm thử thực tế được theo dõi riêng trong

@@ -1,3 +1,5 @@
+name: thhtlab2etl
+
 services:
   mysql:
     image: mysql:8.4
@@ -23,5 +25,63 @@ services:
       timeout: 5s
       retries: 10
 
+  # Hop Web chạy với UID/GID 501. Volume do Docker tạo mới thuộc root,
+  # nên cần dịch vụ init này chuyển quyền trước khi Hop ghi cấu hình.
+  hop-init:
+    image: apache/hop-web:2.20.0
+    user: root
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        chown -R 501:501 /hop/config /hop/audit
+        if ! grep -q '"defaultProject"[[:space:]]*:[[:space:]]*"thhtlab2etl"' /hop/config/hop-config.json 2>/dev/null; then
+          /usr/local/tomcat/webapps/ROOT/hop-conf.sh -dp=thhtlab2etl -de=local >/dev/null 2>&1 || true
+        fi
+        chown -R 501:501 /hop/config /hop/audit
+    environment:
+      HOP_CONFIG_FOLDER: /hop/config
+      HOP_AUDIT_FOLDER: /hop/audit
+    restart: "no"
+
+    volumes:
+      - hop_config:/hop/config
+      - hop_audit:/hop/audit
+
+  hop-web:
+    image: apache/hop-web:2.20.0
+    container_name: etl-hop-web
+    restart: unless-stopped
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+      hop-init:
+        condition: service_completed_successfully
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      HOP_CONFIG_FOLDER: /hop/config
+      HOP_AUDIT_FOLDER: /hop/audit
+      HOP_PROJECT_NAME: thhtlab2etl
+      HOP_PROJECT_FOLDER: /hop/projects/thhtlab2etl
+      HOP_ENVIRONMENT_NAME: local
+      HOP_ENVIRONMENT_CONFIG_FILE_NAME_PATHS: /hop/environments/local.json
+      HOP_SHARED_JDBC_FOLDERS: /usr/local/tomcat/jdbc-drivers,/hop/jdbc
+      HOP_WEB_SECURITY_MODE: NONE
+
+    volumes:
+      - hop_config:/hop/config
+      - hop_audit:/hop/audit
+      - ./hop/projects:/hop/projects
+      - ./hop/environments:/hop/environments:ro
+      - ./hop/jdbc:/hop/jdbc:ro
+      - ./data:/hop/data:ro
+
 volumes:
   etl_mysql_data:
+  hop_config:
+  hop_audit:

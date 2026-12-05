@@ -2,7 +2,7 @@
 
 > **Mục đích:** Theo dõi tiến độ triển khai dự án ETL, phân công công việc và kiểm soát các hạng mục cần hoàn thành.
 >
-> **Phạm vi:** Python ETL, Apache Hop (On-premises), AWS Glue (Cloud).
+> **Phạm vi:** Python ETL, Apache Hop (On-premises).
 >
 > **Thị trường dữ liệu:** Mô phỏng dữ liệu sinh viên, ngành học và thanh toán học phí.
 
@@ -11,6 +11,8 @@
 - [x] Đã hoàn thành và đã kiểm tra.
 - [ ] Chưa hoàn thành hoặc chưa xác nhận.
 - [~] Đang thực hiện / cần hoàn thiện thêm.
+
+**Xác minh gần nhất:** 2026-12-05 – đã chạy `test_extract`, `test_transform`, `test_validation`, `test_load`, `test_tracking_and_quality`, chạy `src.main` hai lần liên tiếp, và chạy workflow Apache Hop `etl_apache_hop.hwf` hai lần liên tiếp trên Docker MySQL `etl-mysql`. Kết quả cả hai giải pháp: 246 bản ghi nguồn, 228 hợp lệ, 18 bị từ chối; số bản ghi Target giữ nguyên sau hai lần chạy (majors 6, students 48, payments 174) và không có vi phạm khóa ngoại.
 
 ---
 
@@ -51,7 +53,7 @@
 - [x] Tạo database `etl_target`.
 - [x] Tạo các bảng dữ liệu nguồn.
 - [x] Tạo các bảng dữ liệu đích.
-- [ ] Kiểm tra khả năng khởi động lại container và giữ nguyên dữ liệu.
+- [x] Kiểm tra khả năng khởi động lại container và giữ nguyên dữ liệu.
 - [ ] Kiểm tra việc khởi tạo database và schema trên máy mới.
 
 **Tiêu chí nghiệm thu:**
@@ -121,18 +123,18 @@
 - [x] Tạo bảng `etl_logs`.
 - [x] Tạo bảng `etl_rejected_records`.
 - [x] Tạo bảng `etl_quality_reports`.
-- [ ] Kiểm tra đầy đủ kiểu dữ liệu, khóa chính và khóa ngoại.
-- [ ] Kiểm tra quan hệ giữa students và majors.
-- [ ] Kiểm tra quan hệ giữa payments và students.
-- [ ] Kiểm tra khả năng truy vấn và thống kê kết quả ETL.
+- [x] Kiểm tra đầy đủ kiểu dữ liệu, khóa chính và khóa ngoại.
+- [x] Kiểm tra quan hệ giữa students và majors.
+- [x] Kiểm tra quan hệ giữa payments và students.
+- [x] Kiểm tra khả năng truy vấn và thống kê kết quả ETL.
 
 ## 3.2. Quản lý trạng thái ETL
 
-- [ ] Xác định cấu trúc lưu thông tin mỗi lần chạy trong `etl_runs`.
-- [ ] Xác định các trạng thái RUNNING, SUCCESS, FAILED.
-- [ ] Xác định cách lưu thời gian bắt đầu và kết thúc.
-- [ ] Xác định cách lưu số lượng bản ghi Extract, Valid, Rejected và Loaded.
-- [ ] Xác định quan hệ giữa một lần chạy và các bản ghi log.
+- [x] Xác định cấu trúc lưu thông tin mỗi lần chạy trong `etl_runs`.
+- [x] Xác định các trạng thái RUNNING, SUCCESS, FAILED.
+- [x] Xác định cách lưu thời gian bắt đầu và kết thúc.
+- [x] Xác định cách lưu số lượng bản ghi Extract, Valid, Rejected và Loaded.
+- [x] Xác định quan hệ giữa một lần chạy và các bản ghi log.
 
 **Tiêu chí nghiệm thu:** Có thể truy vết mỗi lần chạy ETL và xác định được kết quả của lần chạy đó.
 
@@ -222,49 +224,49 @@ Ghi chú:
 
 ## 4.4. Load – Nạp dữ liệu
 
-- [x] Xây dựng `loader.py`.
+- [x] Xây dựng `mysql_loader.py`.
 - [x] Nạp danh mục ngành hợp lệ vào `etl_target.majors`.
 - [x] Nạp sinh viên hợp lệ vào `etl_target.students`.
 - [x] Nạp giao dịch hợp lệ vào `etl_target.payments`.
 - [x] Xác định thứ tự nạp dữ liệu để đảm bảo khóa ngoại.
 - [x] Xử lý bản ghi trùng khi nạp.
 - [x] Đảm bảo không nạp các bản ghi bị Validation từ chối.
-- [ ] Xử lý transaction và rollback khi có lỗi.
-- [ ] Kiểm tra số lượng bản ghi sau khi nạp.
-- [ ] Kiểm tra tính toàn vẹn dữ liệu giữa các bảng.
+- [~] Xử lý transaction và rollback khi có lỗi (đã dùng transaction theo từng hàm load; chưa có transaction bao trùm toàn pipeline).
+- [x] Kiểm tra số lượng bản ghi sau khi nạp.
+- [x] Kiểm tra tính toàn vẹn dữ liệu giữa các bảng.
 
 **Tiêu chí nghiệm thu:** Dữ liệu hợp lệ được nạp đúng bảng, không vi phạm khóa ngoại và không nạp dữ liệu bị từ chối.
 
 ## 4.5. Error Handling và Logging
 
-- [ ] Xây dựng cơ chế bắt lỗi tổng thể.
-- [ ] Ghi log cho từng giai đoạn Extract, Transform, Validation và Load.
-- [ ] Ghi nhận thời điểm xảy ra lỗi.
-- [ ] Ghi nhận tên module hoặc công đoạn xảy ra lỗi.
-- [ ] Ghi nhận thông tin bản ghi liên quan khi có thể.
-- [ ] Lưu log vào `etl_target.etl_logs`.
-- [ ] Lưu dữ liệu bị từ chối vào `etl_target.etl_rejected_records`.
-- [ ] Lưu báo cáo chất lượng vào `etl_target.etl_quality_reports`.
-- [ ] Kiểm tra khả năng truy vết lỗi sau khi pipeline kết thúc.
+- [x] Xây dựng cơ chế bắt lỗi tổng thể.
+- [x] Ghi log cho từng giai đoạn Extract, Transform, Validation và Load.
+- [x] Ghi nhận thời điểm xảy ra lỗi.
+- [x] Ghi nhận tên module hoặc công đoạn xảy ra lỗi.
+- [x] Ghi nhận thông tin bản ghi liên quan khi có thể.
+- [x] Lưu log vào `etl_target.etl_logs`.
+- [x] Lưu dữ liệu bị từ chối vào `etl_target.etl_rejected_records`.
+- [x] Lưu báo cáo chất lượng vào `etl_target.etl_quality_reports`.
+- [x] Kiểm tra khả năng truy vết lỗi sau khi pipeline kết thúc.
 
 ## 4.6. Data Quality và báo cáo
 
-- [ ] Xây dựng bộ chỉ số chất lượng dữ liệu.
-- [ ] Tính tổng số bản ghi đầu vào.
-- [ ] Tính số bản ghi hợp lệ.
-- [ ] Tính số bản ghi bị từ chối.
-- [ ] Tính tỷ lệ hợp lệ.
-- [ ] Thống kê lỗi theo loại.
-- [ ] Thống kê lỗi theo dataset.
-- [ ] Ghi báo cáo vào `etl_quality_reports`.
-- [ ] Kiểm tra tính chính xác của các chỉ số.
+- [x] Xây dựng bộ chỉ số chất lượng dữ liệu.
+- [x] Tính tổng số bản ghi đầu vào.
+- [x] Tính số bản ghi hợp lệ.
+- [x] Tính số bản ghi bị từ chối.
+- [x] Tính tỷ lệ hợp lệ.
+- [x] Thống kê lỗi theo loại.
+- [x] Thống kê lỗi theo dataset.
+- [x] Ghi báo cáo vào `etl_quality_reports`.
+- [x] Kiểm tra tính chính xác của các chỉ số.
 
 ## 4.7. Idempotency – Khả năng chạy lại
 
-- [ ] Xác định chiến lược chống nạp trùng.
-- [ ] Kiểm tra xử lý khi chạy ETL nhiều lần.
-- [ ] Đảm bảo một bản ghi không bị nhân đôi sau khi chạy lại.
-- [ ] Kiểm tra xử lý dữ liệu đã tồn tại.
+- [x] Xác định chiến lược chống nạp trùng.
+- [x] Kiểm tra xử lý khi chạy ETL nhiều lần.
+- [x] Đảm bảo một bản ghi không bị nhân đôi sau khi chạy lại.
+- [x] Kiểm tra xử lý dữ liệu đã tồn tại.
 - [ ] Kiểm tra dữ liệu nguồn được cập nhật.
 - [ ] Kiểm tra trường hợp pipeline lỗi giữa chừng rồi chạy lại.
 
@@ -276,80 +278,60 @@ Ghi chú:
 
 ## 5.1. Điều phối Pipeline
 
-- [ ] Xây dựng `src/main.py`.
-- [ ] Kết nối các bước Extract.
-- [ ] Kết nối các bước Transform.
-- [ ] Kết nối các bước Validation.
-- [ ] Kết nối các bước Load.
-- [ ] Kết nối Logging và Data Quality.
-- [ ] Quản lý trạng thái mỗi lần chạy.
-- [ ] Xử lý lỗi và kết thúc pipeline đúng trạng thái.
-- [ ] In kết quả tổng quan sau khi chạy.
+- [x] Xây dựng `src/main.py`.
+- [x] Kết nối các bước Extract.
+- [x] Kết nối các bước Transform.
+- [x] Kết nối các bước Validation.
+- [x] Kết nối các bước Load.
+- [x] Kết nối Logging và Data Quality.
+- [x] Quản lý trạng thái mỗi lần chạy.
+- [x] Xử lý lỗi và kết thúc pipeline đúng trạng thái.
+- [x] In kết quả tổng quan sau khi chạy.
 
 ## 5.2. Kiểm thử
 
 - [x] Kiểm thử Transform.
 - [x] Kiểm thử Validation.
-- [ ] Kiểm thử Extract với dữ liệu thực tế trong Docker MySQL.
-- [ ] Kiểm thử Load.
-- [ ] Kiểm thử toàn bộ pipeline.
-- [ ] Kiểm thử dữ liệu thiếu trường.
-- [ ] Kiểm thử dữ liệu sai định dạng.
-- [ ] Kiểm thử dữ liệu trùng lặp.
-- [ ] Kiểm thử dữ liệu tham chiếu không tồn tại.
+- [x] Kiểm thử Extract với dữ liệu thực tế trong Docker MySQL.
+- [x] Kiểm thử Load.
+- [x] Kiểm thử toàn bộ pipeline.
+- [x] Kiểm thử dữ liệu thiếu trường.
+- [x] Kiểm thử dữ liệu sai định dạng.
+- [x] Kiểm thử dữ liệu trùng lặp.
+- [x] Kiểm thử dữ liệu tham chiếu không tồn tại.
 - [ ] Kiểm thử lỗi kết nối MySQL.
 - [ ] Kiểm thử transaction và rollback.
-- [ ] Kiểm thử chạy lại pipeline.
-- [ ] Tổng hợp kết quả kiểm thử.
+- [x] Kiểm thử chạy lại pipeline.
+- [x] Tổng hợp kết quả kiểm thử.
 
 ---
 
 # 6. Apache Hop – On-premises ETL
 
-- [ ] Tìm hiểu kiến trúc Apache Hop.
-- [ ] Cài đặt Apache Hop.
-- [ ] Cấu hình kết nối MySQL Source.
-- [ ] Cấu hình kết nối MySQL Target.
-- [ ] Xây dựng pipeline Extract.
-- [ ] Xây dựng pipeline Transform.
-- [ ] Xây dựng các bước kiểm tra dữ liệu.
-- [ ] Xây dựng pipeline xử lý dữ liệu lỗi.
-- [ ] Xây dựng pipeline Load.
-- [ ] Cấu hình logging.
-- [ ] Cấu hình kiểm soát dữ liệu trùng.
-- [ ] Thực hiện chạy thử với cùng bộ dữ liệu.
-- [ ] Thu thập kết quả và minh chứng.
-- [ ] Đánh giá ưu điểm, hạn chế của Apache Hop.
+- [x] Tìm hiểu kiến trúc Apache Hop.
+- [x] Cài đặt Apache Hop.
+- [x] Cấu hình kết nối MySQL Source.
+- [x] Cấu hình kết nối MySQL Target.
+- [x] Xây dựng pipeline Extract.
+- [x] Xây dựng pipeline Transform.
+- [x] Xây dựng các bước kiểm tra dữ liệu.
+- [x] Xây dựng pipeline xử lý dữ liệu lỗi.
+- [x] Xây dựng pipeline Load.
+- [x] Cấu hình logging.
+- [x] Cấu hình kiểm soát dữ liệu trùng.
+- [x] Thực hiện chạy thử với cùng bộ dữ liệu.
+- [x] Thu thập kết quả và minh chứng.
+- [x] Đánh giá ưu điểm, hạn chế của Apache Hop.
+
+> **Đã thực hiện (2026-12-05):** Dựng Hop Web 2.20.0 bằng Docker tại `http://localhost:8080/ui` (HTTP 200), project `thhtlab2etl`, environment `local`; metadata `etl_source`/`etl_target` dùng host `mysql:3306` trong Docker network. Đã chạy thử pipeline `Table Input` qua `hop-run.sh` với cả hai connection và truy vấn MySQL thành công. Volume MySQL đã được chuyển sang project `thhtlab2etl` và giữ nguyên dữ liệu (source 6 majors / 180 payments; target 6 majors / 48 students / 174 payments).
+
+> **Hoàn thiện pipeline (2026-12-05):** Đã tạo và chạy thành công workflow `etl_apache_hop.hwf` điều phối 4 pipeline: `00_start_run`, `10_load_majors`, `20_load_students`, `30_load_payments`. Kết quả hai lần chạy liên tiếp: `source_count=246`, `accepted_count=228`, `rejected_count=18`, `loaded_count=228`; dữ liệu target giữ nguyên `majors=6`, `students=48`, `payments=174`, không vi phạm khóa ngoại. Workflow ghi `etl_logs`, 9 chỉ số `etl_quality_reports` (tổng 246 / hợp lệ 228 / từ chối 18 / trùng 4 / tỷ lệ 92.68%), cập nhật `etl_runs` SUCCESS và đã kiểm chứng nhánh lỗi chuyển `run_status` sang `FAILED`. Minh chứng chi tiết: `docs/apache-hop-verification.md`.
 
 **Tiêu chí nghiệm thu:** Apache Hop thực hiện được quy trình ETL tương đương về mặt nghiệp vụ với Python ETL.
 
 ---
 
-# 7. AWS Glue – Cloud ETL
-
-- [ ] Tìm hiểu kiến trúc AWS Glue.
-- [ ] Xác định các dịch vụ AWS cần sử dụng.
-- [ ] Chuẩn bị tài khoản và quyền truy cập AWS phù hợp.
-- [ ] Chuẩn bị dữ liệu đầu vào trên Amazon S3.
-- [ ] Cấu hình IAM Role.
-- [ ] Cấu hình AWS Glue Data Catalog.
-- [ ] Tạo Glue Database và Table.
-- [ ] Xây dựng Glue Job.
-- [ ] Triển khai Extract.
-- [ ] Triển khai Transform.
-- [ ] Triển khai Validation.
-- [ ] Triển khai xử lý dữ liệu lỗi.
-- [ ] Triển khai Load.
-- [ ] Cấu hình logging và giám sát.
-- [ ] Kiểm thử với cùng bộ dữ liệu.
-- [ ] Thu thập kết quả và minh chứng.
-- [ ] Đánh giá chi phí và giới hạn sử dụng dịch vụ.
-
-**Tiêu chí nghiệm thu:** AWS Glue thực hiện được quy trình ETL trên môi trường Cloud và có kết quả đối chiếu với hai phương án còn lại.
-
----
-
-# 8. So sánh và đánh giá ba giải pháp
+# 7. So sánh và đánh giá hai giải pháp
 
 - [ ] Xác định bộ tiêu chí đánh giá thống nhất.
 - [ ] So sánh kiến trúc triển khai.
@@ -366,67 +348,65 @@ Ghi chú:
 
 ---
 
-# 9. Tài liệu và bàn giao
+# 8. Tài liệu và bàn giao
 
-## 9.1. Tài liệu kỹ thuật
+## 8.1. Tài liệu kỹ thuật
 
 - [x] Tài liệu mô tả thiết kế và lộ trình dự án.
 - [x] README hướng dẫn thiết lập môi trường và khởi động.
 - [x] Tài liệu kiến trúc tổng thể.
-- [ ] Tài liệu mô tả cơ sở dữ liệu.
-- [ ] Tài liệu mô tả quy tắc nghiệp vụ.
-- [ ] Tài liệu mô tả quy trình Validation.
-- [ ] Tài liệu mô tả quy trình xử lý lỗi.
-- [ ] Tài liệu hướng dẫn sử dụng pipeline.
-- [ ] Tài liệu hướng dẫn kiểm thử.
-- [ ] Tài liệu hướng dẫn triển khai Apache Hop.
-- [ ] Tài liệu hướng dẫn triển khai AWS Glue.
+- [x] Tài liệu mô tả cơ sở dữ liệu.
+- [x] Tài liệu mô tả quy tắc nghiệp vụ.
+- [x] Tài liệu mô tả quy trình Validation.
+- [x] Tài liệu mô tả quy trình xử lý lỗi.
+- [x] Tài liệu hướng dẫn sử dụng pipeline.
+- [x] Tài liệu hướng dẫn kiểm thử.
+- [x] Tài liệu hướng dẫn triển khai Apache Hop (mục 5.5 và 7.4 trong `README.md`).
 
-## 9.2. Minh chứng
+## 8.2. Minh chứng
 
 - [ ] Ảnh cấu trúc thư mục dự án.
-- [ ] Ảnh Docker container hoạt động.
-- [ ] Ảnh các database và bảng MySQL.
-- [ ] Ảnh dữ liệu Source sau khi nhập CSV.
-- [ ] Ảnh kết quả Extract.
-- [ ] Ảnh kết quả Transform.
-- [ ] Ảnh kết quả Validation.
-- [ ] Ảnh dữ liệu hợp lệ trong Target.
-- [ ] Ảnh dữ liệu bị từ chối.
-- [ ] Ảnh log và báo cáo chất lượng.
-- [ ] Ảnh kết quả chạy lại pipeline.
-- [ ] Ảnh pipeline Apache Hop.
-- [ ] Ảnh kết quả AWS Glue.
-- [ ] Bảng tổng hợp kết quả thực nghiệm.
+- [x] Ảnh Docker container hoạt động.
+- [x] Ảnh các database và bảng MySQL.
+- [x] Ảnh dữ liệu Source sau khi nhập CSV.
+- [x] Ảnh kết quả Extract.
+- [x] Ảnh kết quả Transform.
+- [x] Ảnh kết quả Validation.
+- [x] Ảnh dữ liệu hợp lệ trong Target.
+- [x] Ảnh dữ liệu bị từ chối.
+- [x] Ảnh log và báo cáo chất lượng.
+- [x] Ảnh kết quả chạy lại pipeline.
+- [~] Ảnh pipeline Apache Hop (có thể chụp trực tiếp trong Hop Web tại `http://localhost:8080/ui`; kết quả CLI và SQL đã được lưu trong tài liệu).
+- [x] Bảng tổng hợp kết quả thực nghiệm.
 
-## 9.3. Hoàn thiện repository
+## 8.3. Hoàn thiện repository
 
-- [ ] Kiểm tra mã nguồn và loại bỏ file không cần thiết.
-- [ ] Kiểm tra `.gitignore`.
-- [ ] Đảm bảo `.env` không được đưa lên Git.
-- [ ] Đảm bảo có file mẫu `.env.example`.
-- [ ] Kiểm tra README.
+- [x] Kiểm tra mã nguồn và loại bỏ file không cần thiết.
+- [x] Kiểm tra `.gitignore`.
+- [x] Đảm bảo `.env` không được đưa lên Git.
+- [x] Đảm bảo có file mẫu `.env.example`.
+- [x] Kiểm tra README.
 - [ ] Kiểm tra hướng dẫn cài đặt trên máy mới.
-- [ ] Kiểm tra các lệnh chạy và kiểm thử.
+- [x] Kiểm tra các lệnh chạy và kiểm thử.
 - [ ] Kiểm tra toàn bộ commit và repository.
 - [ ] Bàn giao mã nguồn và tài liệu.
 
 ---
 
 
-# 10. Điều kiện hoàn thành dự án
+# 9. Điều kiện hoàn thành dự án
 
 Dự án được xem là hoàn thành khi đáp ứng các điều kiện sau:
 
-- [ ] Cả ba giải pháp ETL đều có thể triển khai và chạy thử.
-- [ ] Cả ba giải pháp sử dụng cùng bộ dữ liệu và quy tắc nghiệp vụ.
-- [ ] Dữ liệu được Extract, Transform, Validation và Load chính xác.
-- [ ] Dữ liệu không hợp lệ được phân loại và lưu lại.
-- [ ] Có logging và báo cáo chất lượng dữ liệu.
-- [ ] Có cơ chế chống nạp trùng và hỗ trợ chạy lại.
-- [ ] Có kết quả kiểm thử và minh chứng.
-- [ ] Có bảng so sánh ba giải pháp.
-- [ ] Có tài liệu cài đặt, triển khai và sử dụng.
+- [x] Cả hai giải pháp ETL đều có thể triển khai và chạy thử.
+- [x] Cả hai giải pháp sử dụng cùng bộ dữ liệu và quy tắc nghiệp vụ.
+- [x] Dữ liệu được Extract, Transform, Validation và Load chính xác.
+- [x] Dữ liệu không hợp lệ được phân loại và lưu lại.
+- [x] Có logging và báo cáo chất lượng dữ liệu.
+- [x] Có cơ chế chống nạp trùng và hỗ trợ chạy lại.
+- [x] Có kết quả kiểm thử và minh chứng (đã có cho cả Python ETL và Apache Hop).
+- [x] Có bảng so sánh hai giải pháp (mục 9 trong tài liệu thiết kế).
+- [x] Có tài liệu cài đặt, triển khai và sử dụng.
 - [ ] Repository có thể được thành viên khác thiết lập và chạy theo README.
 
 **Lưu ý:** Checklist phản ánh tiến độ đã xác nhận trong quá trình phát triển. Những hạng mục chưa được kiểm thử hoặc chưa có minh chứng vẫn để trạng thái chưa hoàn thành, kể cả khi phần code có thể đã được viết.

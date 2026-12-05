@@ -1,0 +1,39 @@
+{
+  "variables": [
+    {
+      "name": "ETL_DB_HOST",
+      "value": "mysql",
+      "description": "MySQL service name on the Docker Compose network"
+    },
+    {
+      "name": "ETL_DB_PORT",
+      "value": "3306",
+      "description": "MySQL internal port"
+    },
+    {
+      "name": "ETL_DB_USER",
+      "value": "root",
+      "description": "MySQL user"
+    },
+    {
+      "name": "ETL_DB_PASSWORD",
+      "value": "",
+      "description": "MySQL password (fill in local.json, do not commit)"
+    },
+    {
+      "name": "ETL_SOURCE_DATABASE",
+      "value": "etl_source",
+      "description": "Source database"
+    },
+    {
+      "name": "ETL_TARGET_DATABASE",
+      "value": "etl_target",
+      "description": "Target database"
+    },
+    {
+      "name": "DATA_INPUT_FOLDER",
+      "value": "/hop/data/input",
+      "description": "Read-only input data folder mounted from the project"
+    }
+  ]
+}

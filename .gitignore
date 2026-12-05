@@ -5,3 +5,9 @@ __pycache__/
 *.pyc
 logs/
 docs/Bao cao/
+
+# Apache Hop local runtime
+hop/jdbc/*.jar
+hop/config/
+hop/audit/
+hop/environments/local.json

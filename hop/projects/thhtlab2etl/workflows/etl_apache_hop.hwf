@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow>
+  <name>etl_apache_hop</name>
+  <name_sync_with_filename>Y</name_sync_with_filename>
+  <description>Orchestrate the Apache Hop ETL: start run, load majors, students, payments, write quality report and finish the run.</description>
+  <extended_description/>
+  <created_user>-</created_user>
+  <modified_user>-</modified_user>
+  <created_date>2026/12/05 10:00:00.000</created_date>
+  <modified_date>2026/12/05 10:00:00.000</modified_date>
+  <created_hop_version/>
+  <modified_hop_version/>
+  <workflow_version/>
+  <parameters/>
+  <actions>
+    <action>
+      <name>Start</name>
+      <description/>
+      <type>SPECIAL</type>
+      <attributes/>
+      <DayOfMonth>1</DayOfMonth>
+      <doNotWaitOnFirstExecution>N</doNotWaitOnFirstExecution>
+      <hour>12</hour>
+      <intervalMinutes>60</intervalMinutes>
+      <intervalSeconds>0</intervalSeconds>
+      <minutes>0</minutes>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <weekDay>1</weekDay>
+      <parallel>N</parallel>
+      <xloc>64</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Initialize summary variables</name>
+      <description>Set safe defaults before any pipeline runs so the finalize SQL never sees unresolved variables.</description>
+      <type>SET_VARIABLES</type>
+      <attributes/>
+      <fields>
+        <field><variable_name>ETL_RUN_ID</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>MAJORS_TOTAL</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>MAJORS_VALID</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>MAJORS_REJECTED</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>MAJORS_DUPLICATES</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>STUDENTS_TOTAL</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>STUDENTS_VALID</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>STUDENTS_REJECTED</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>STUDENTS_DUPLICATES</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>PAYMENTS_TOTAL</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>PAYMENTS_VALID</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>PAYMENTS_REJECTED</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+        <field><variable_name>PAYMENTS_DUPLICATES</variable_name><variable_type>CURRENT_WORKFLOW</variable_type><variable_value>0</variable_value></field>
+      </fields>
+      <file_variable_type>CURRENT_WORKFLOW</file_variable_type>
+      <filename/>
+      <replacevars>N</replacevars>
+      <parallel>N</parallel>
+      <xloc>256</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Start ETL run</name>
+      <description>Insert a RUNNING row into etl_runs and expose ETL_RUN_ID to this workflow.</description>
+      <type>PIPELINE</type>
+      <attributes/>
+      <filename>${PROJECT_HOME}/pipelines/00_start_run.hpl</filename>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <create_parent_folder>N</create_parent_folder>
+      <run_configuration>local</run_configuration>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <parallel>N</parallel>
+      <xloc>448</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Load majors</name>
+      <description>Extract, normalize, validate and upsert majors.</description>
+      <type>PIPELINE</type>
+      <attributes/>
+      <filename>${PROJECT_HOME}/pipelines/10_load_majors.hpl</filename>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <create_parent_folder>N</create_parent_folder>
+      <run_configuration>local</run_configuration>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <parallel>N</parallel>
+      <xloc>640</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Load students</name>
+      <description>Extract students.csv, normalize, validate and upsert students.</description>
+      <type>PIPELINE</type>
+      <attributes/>
+      <filename>${PROJECT_HOME}/pipelines/20_load_students.hpl</filename>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <create_parent_folder>N</create_parent_folder>
+      <run_configuration>local</run_configuration>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <parallel>N</parallel>
+      <xloc>832</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Load payments</name>
+      <description>Extract source payments, normalize, validate and upsert payments.</description>
+      <type>PIPELINE</type>
+      <attributes/>
+      <filename>${PROJECT_HOME}/pipelines/30_load_payments.hpl</filename>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <create_parent_folder>N</create_parent_folder>
+      <run_configuration>local</run_configuration>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <parallel>N</parallel>
+      <xloc>1024</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Log ETL summary</name>
+      <description>Write the same high-level ETL log events as the Python pipeline into etl_logs.</description>
+      <type>SQL</type>
+      <attributes/>
+      <sql>INSERT INTO etl_logs (run_id, step_name, log_level, message) VALUES
+(${ETL_RUN_ID}, 'EXTRACT', 'INFO', CONCAT('Trích xuất hoàn tất: students=', ${STUDENTS_TOTAL}, ', majors=', ${MAJORS_TOTAL}, ', payments=', ${PAYMENTS_TOTAL}, ' (tổng=', (${STUDENTS_TOTAL} + ${MAJORS_TOTAL} + ${PAYMENTS_TOTAL}), ').')),
+(${ETL_RUN_ID}, 'VALIDATION', 'INFO', CONCAT('Xác thực hoàn tất: hợp lệ=', (${MAJORS_VALID} + ${STUDENTS_VALID} + ${PAYMENTS_VALID}), ', bị từ chối=', (${MAJORS_REJECTED} + ${STUDENTS_REJECTED} + ${PAYMENTS_REJECTED}), '.')),
+(${ETL_RUN_ID}, 'LOAD', 'INFO', CONCAT('Nạp dữ liệu hoàn tất: đã nạp=', (${MAJORS_VALID} + ${STUDENTS_VALID} + ${PAYMENTS_VALID}), ', bản ghi từ chối đã lưu=', (${MAJORS_REJECTED} + ${STUDENTS_REJECTED} + ${PAYMENTS_REJECTED}), '.')),
+(${ETL_RUN_ID}, 'QUALITY', 'INFO', 'Đã lưu 9 chỉ số chất lượng dữ liệu.'),
+(${ETL_RUN_ID}, 'PIPELINE', 'INFO', 'Pipeline Apache Hop hoàn tất (SUCCESS).');</sql>
+      <connection>etl_target</connection>
+      <useVariableSubstitution>Y</useVariableSubstitution>
+      <sqlfromfile>N</sqlfromfile>
+      <sendOneStatement>N</sendOneStatement>
+      <parallel>N</parallel>
+      <xloc>1216</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Save quality report</name>
+      <description>Persist the same 9 quality metrics the Python quality reporter writes.</description>
+      <type>SQL</type>
+      <attributes/>
+      <sql>INSERT INTO etl_quality_reports (run_id, metric_name, metric_value, details) VALUES
+(${ETL_RUN_ID}, 'overall_total_records', (${MAJORS_TOTAL} + ${STUDENTS_TOTAL} + ${PAYMENTS_TOTAL}), JSON_OBJECT('majors', ${MAJORS_TOTAL}, 'students', ${STUDENTS_TOTAL}, 'payments', ${PAYMENTS_TOTAL})),
+(${ETL_RUN_ID}, 'overall_valid_records', (${MAJORS_VALID} + ${STUDENTS_VALID} + ${PAYMENTS_VALID}), JSON_OBJECT('majors', ${MAJORS_VALID}, 'students', ${STUDENTS_VALID}, 'payments', ${PAYMENTS_VALID})),
+(${ETL_RUN_ID}, 'overall_rejected_records', (${MAJORS_REJECTED} + ${STUDENTS_REJECTED} + ${PAYMENTS_REJECTED}), JSON_OBJECT('majors', ${MAJORS_REJECTED}, 'students', ${STUDENTS_REJECTED}, 'payments', ${PAYMENTS_REJECTED})),
+(${ETL_RUN_ID}, 'overall_validity_rate', ROUND(((${MAJORS_VALID} + ${STUDENTS_VALID} + ${PAYMENTS_VALID}) / NULLIF((${MAJORS_TOTAL} + ${STUDENTS_TOTAL} + ${PAYMENTS_TOTAL}), 0)) * 100, 2), JSON_OBJECT('majors', ROUND((${MAJORS_VALID} / NULLIF(${MAJORS_TOTAL}, 0)) * 100, 2), 'students', ROUND((${STUDENTS_VALID} / NULLIF(${STUDENTS_TOTAL}, 0)) * 100, 2), 'payments', ROUND((${PAYMENTS_VALID} / NULLIF(${PAYMENTS_TOTAL}, 0)) * 100, 2))),
+(${ETL_RUN_ID}, 'duplicate_records', (${MAJORS_DUPLICATES} + ${STUDENTS_DUPLICATES} + ${PAYMENTS_DUPLICATES}), JSON_OBJECT('majors', ${MAJORS_DUPLICATES}, 'students', ${STUDENTS_DUPLICATES}, 'payments', ${PAYMENTS_DUPLICATES})),
+(${ETL_RUN_ID}, 'majors_validity_rate', ROUND((${MAJORS_VALID} / NULLIF(${MAJORS_TOTAL}, 0)) * 100, 2), JSON_OBJECT('dataset', 'majors', 'total_records', ${MAJORS_TOTAL}, 'valid_records', ${MAJORS_VALID}, 'rejected_records', ${MAJORS_REJECTED}, 'duplicate_records', ${MAJORS_DUPLICATES})),
+(${ETL_RUN_ID}, 'students_validity_rate', ROUND((${STUDENTS_VALID} / NULLIF(${STUDENTS_TOTAL}, 0)) * 100, 2), JSON_OBJECT('dataset', 'students', 'total_records', ${STUDENTS_TOTAL}, 'valid_records', ${STUDENTS_VALID}, 'rejected_records', ${STUDENTS_REJECTED}, 'duplicate_records', ${STUDENTS_DUPLICATES})),
+(${ETL_RUN_ID}, 'payments_validity_rate', ROUND((${PAYMENTS_VALID} / NULLIF(${PAYMENTS_TOTAL}, 0)) * 100, 2), JSON_OBJECT('dataset', 'payments', 'total_records', ${PAYMENTS_TOTAL}, 'valid_records', ${PAYMENTS_VALID}, 'rejected_records', ${PAYMENTS_REJECTED}, 'duplicate_records', ${PAYMENTS_DUPLICATES}));</sql>
+      <connection>etl_target</connection>
+      <useVariableSubstitution>Y</useVariableSubstitution>
+      <sqlfromfile>N</sqlfromfile>
+      <sendOneStatement>N</sendOneStatement>
+      <parallel>N</parallel>
+      <xloc>1408</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Save validation error summary</name>
+      <description>Compute the validation error summary metric from the rejected records stored for this run.</description>
+      <type>SQL</type>
+      <attributes/>
+      <sql>INSERT INTO etl_quality_reports (run_id, metric_name, metric_value, details)
+SELECT ${ETL_RUN_ID},
+       'validation_error_summary',
+       COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(record_data, '$.validation_errors'))), 0),
+       JSON_OBJECT('by_dataset', JSON_OBJECT(
+         'majors', (SELECT COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(record_data, '$.validation_errors'))), 0) FROM etl_rejected_records WHERE run_id = ${ETL_RUN_ID} AND source_name = 'majors'),
+         'students', (SELECT COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(record_data, '$.validation_errors'))), 0) FROM etl_rejected_records WHERE run_id = ${ETL_RUN_ID} AND source_name = 'students'),
+         'payments', (SELECT COALESCE(SUM(JSON_LENGTH(JSON_EXTRACT(record_data, '$.validation_errors'))), 0) FROM etl_rejected_records WHERE run_id = ${ETL_RUN_ID} AND source_name = 'payments')
+       ))
+FROM etl_rejected_records
+WHERE run_id = ${ETL_RUN_ID};</sql>
+      <connection>etl_target</connection>
+      <useVariableSubstitution>Y</useVariableSubstitution>
+      <sqlfromfile>N</sqlfromfile>
+      <sendOneStatement>N</sendOneStatement>
+      <parallel>N</parallel>
+      <xloc>1600</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Finish run SUCCESS</name>
+      <description>Update etl_runs with final counts and SUCCESS status.</description>
+      <type>SQL</type>
+      <attributes/>
+      <sql>UPDATE etl_runs
+SET finished_at = NOW(),
+    run_status = 'SUCCESS',
+    source_count = (${MAJORS_TOTAL} + ${STUDENTS_TOTAL} + ${PAYMENTS_TOTAL}),
+    accepted_count = (${MAJORS_VALID} + ${STUDENTS_VALID} + ${PAYMENTS_VALID}),
+    warning_count = 0,
+    rejected_count = (${MAJORS_REJECTED} + ${STUDENTS_REJECTED} + ${PAYMENTS_REJECTED}),
+    loaded_count = (${MAJORS_VALID} + ${STUDENTS_VALID} + ${PAYMENTS_VALID})
+WHERE run_id = ${ETL_RUN_ID};</sql>
+      <connection>etl_target</connection>
+      <useVariableSubstitution>Y</useVariableSubstitution>
+      <sqlfromfile>N</sqlfromfile>
+      <sendOneStatement>N</sendOneStatement>
+      <parallel>N</parallel>
+      <xloc>1792</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Success</name>
+      <description/>
+      <type>SUCCESS</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>1984</xloc>
+      <yloc>224</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Mark run FAILED</name>
+      <description>Record the failure in etl_logs and update the etl_runs row to FAILED.</description>
+      <type>SQL</type>
+      <attributes/>
+      <sql>INSERT INTO etl_logs (run_id, step_name, log_level, message)
+SELECT ${ETL_RUN_ID}, 'PIPELINE', 'ERROR', 'Workflow Apache Hop thất bại.'
+FROM DUAL
+WHERE EXISTS (SELECT 1 FROM etl_runs WHERE run_id = ${ETL_RUN_ID});
+UPDATE etl_runs
+SET finished_at = NOW(),
+    run_status = 'FAILED'
+WHERE run_id = ${ETL_RUN_ID};</sql>
+      <connection>etl_target</connection>
+      <useVariableSubstitution>Y</useVariableSubstitution>
+      <sqlfromfile>N</sqlfromfile>
+      <sendOneStatement>N</sendOneStatement>
+      <parallel>N</parallel>
+      <xloc>1024</xloc>
+      <yloc>416</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Abort workflow</name>
+      <description/>
+      <type>ABORT</type>
+      <attributes/>
+      <message>Apache Hop ETL workflow failed. See etl_logs/etl_runs for details.</message>
+      <loglevel>Error</loglevel>
+      <parallel>N</parallel>
+      <xloc>1216</xloc>
+      <yloc>416</yloc>
+      <attributes_hac/>
+    </action>
+  </actions>
+  <hops>
+    <hop><from>Start</from><to>Initialize summary variables</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Initialize summary variables</from><to>Start ETL run</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Start ETL run</from><to>Load majors</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Load majors</from><to>Load students</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Load students</from><to>Load payments</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Load payments</from><to>Log ETL summary</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Log ETL summary</from><to>Save quality report</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Save quality report</from><to>Save validation error summary</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Save validation error summary</from><to>Finish run SUCCESS</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Finish run SUCCESS</from><to>Success</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Start ETL run</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Load majors</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Load students</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Load payments</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Log ETL summary</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Save quality report</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Save validation error summary</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Finish run SUCCESS</from><to>Mark run FAILED</to><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Mark run FAILED</from><to>Abort workflow</to><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+  </hops>
+  <notepads>
+    <notepad>
+      <note>Workflow Apache Hop tương đương ETL Python: tạo run, nạp majors/students/payments, ghi etl_logs, etl_quality_reports và cập nhật etl_runs. Nhánh lỗi đánh dấu FAILED rồi abort workflow.</note>
+      <markdown>N</markdown>
+      <notetype>GENERAL</notetype>
+      <fontname>Noto Sans</fontname>
+      <fontsize>11</fontsize>
+      <fontbold>N</fontbold>
+      <fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred>
+      <fontcolorgreen>58</fontcolorgreen>
+      <fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>201</backgroundcolorred>
+      <backgroundcolorgreen>232</backgroundcolorgreen>
+      <backgroundcolorblue>251</backgroundcolorblue>
+      <bordercolorred>14</bordercolorred>
+      <bordercolorgreen>58</bordercolorgreen>
+      <bordercolorblue>90</bordercolorblue>
+      <xloc>64</xloc>
+      <yloc>32</yloc>
+      <width>960</width>
+      <height>80</height>
+    </notepad>
+  </notepads>
+  <attributes/>
+</workflow>
