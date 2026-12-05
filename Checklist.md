@@ -92,11 +92,11 @@
 
 - [x] Tạo bảng `etl_source.majors`.
 - [x] Tạo bảng `etl_source.source_payments`.
-- [ ] Nhập dữ liệu từ `majors.csv` vào `etl_source.majors`.
-- [ ] Nhập dữ liệu từ `payments.csv` vào `etl_source.source_payments`.
+- [x] Nhập dữ liệu từ `majors.csv` vào `etl_source.majors`.
+- [x] Nhập dữ liệu từ `payments.csv` vào `etl_source.source_payments`.
 - [x] Xác định `students.csv` được đọc trực tiếp bởi Python ETL, không nhập vào Source Database.
-- [ ] Kiểm tra số lượng bản ghi sau khi nhập.
-- [ ] Kiểm tra dữ liệu bị lỗi encoding, sai kiểu hoặc thiếu trường sau khi nhập.
+- [x] Kiểm tra số lượng bản ghi sau khi nhập.
+- [x] Kiểm tra dữ liệu bị lỗi encoding, sai kiểu hoặc thiếu trường sau khi nhập.
 
 **Số lượng mong đợi:**
 
@@ -222,13 +222,13 @@ Ghi chú:
 
 ## 4.4. Load – Nạp dữ liệu
 
-- [ ] Xây dựng `loader.py`.
-- [ ] Nạp danh mục ngành hợp lệ vào `etl_target.majors`.
-- [ ] Nạp sinh viên hợp lệ vào `etl_target.students`.
-- [ ] Nạp giao dịch hợp lệ vào `etl_target.payments`.
-- [ ] Xác định thứ tự nạp dữ liệu để đảm bảo khóa ngoại.
-- [ ] Xử lý bản ghi trùng khi nạp.
-- [ ] Đảm bảo không nạp các bản ghi bị Validation từ chối.
+- [x] Xây dựng `loader.py`.
+- [x] Nạp danh mục ngành hợp lệ vào `etl_target.majors`.
+- [x] Nạp sinh viên hợp lệ vào `etl_target.students`.
+- [x] Nạp giao dịch hợp lệ vào `etl_target.payments`.
+- [x] Xác định thứ tự nạp dữ liệu để đảm bảo khóa ngoại.
+- [x] Xử lý bản ghi trùng khi nạp.
+- [x] Đảm bảo không nạp các bản ghi bị Validation từ chối.
 - [ ] Xử lý transaction và rollback khi có lỗi.
 - [ ] Kiểm tra số lượng bản ghi sau khi nạp.
 - [ ] Kiểm tra tính toàn vẹn dữ liệu giữa các bảng.

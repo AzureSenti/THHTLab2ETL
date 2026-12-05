@@ -9,7 +9,7 @@ Cài đặt các công cụ sau trước khi bắt đầu:
 | Công cụ | Mục đích |
 |---|---|
 | Git | Lấy mã nguồn dự án |
-| Python | Chạy chương trình ETL |
+| Python (>= 3.14) | Chạy chương trình ETL |
 | uv | Quản lý môi trường và dependencies |
 | Docker Engine | Chạy MySQL |
 | Docker Compose | Quản lý container MySQL |
@@ -78,18 +78,10 @@ Có thể không cần kích hoạt môi trường ảo nếu sử dụng `uv ru
 
 ### 3.2. Cài đặt dependencies
 
-Nếu repository đã có `uv.lock`:
+Sử dụng `uv sync` để cài đặt các dependencies theo cấu hình trong `pyproject.toml` và `uv.lock`:
 
 ```bash
 uv sync
-```
-
-Lệnh này sẽ cài đặt các dependencies theo cấu hình dự án và lockfile.
-
-Nếu dự án sử dụng `requirements.txt`:
-
-```bash
-uv pip install -r requirements.txt
 ```
 
 Kiểm tra các package đã cài:
@@ -226,9 +218,30 @@ Database cần có:
 - `etl_source`
 - `etl_target`
 
-Nếu chưa có các database hoặc bảng cần thiết, hãy thực hiện các script SQL khởi tạo schema được cung cấp trong repository trước khi tiếp tục.
+### 5.3. Khởi tạo database và schema (lần đầu)
 
-### 5.3. Kiểm tra kết nối từ Python
+Nếu hai database hoặc các bảng chưa tồn tại, tạo database trong MySQL:
+
+```sql
+CREATE DATABASE IF NOT EXISTS etl_source CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS etl_target CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Sau đó nạp schema từ các file SQL trong thư mục `sql/` vào container `etl-mysql` (nhập mật khẩu MySQL khi được hỏi):
+
+```bash
+docker exec -i etl-mysql mysql -uroot -p etl_source < sql/source_schema.sql
+docker exec -i etl-mysql mysql -uroot -p etl_target < sql/target_schema.sql
+```
+
+Kiểm tra lại các bảng đã tạo:
+
+```sql
+SHOW TABLES FROM etl_source;
+SHOW TABLES FROM etl_target;
+```
+
+### 5.4. Kiểm tra kết nối từ Python
 
 Kiểm tra Source:
 
@@ -410,20 +423,24 @@ wc -l data/input/students.csv
 
 File có 60 bản ghi và 1 dòng tiêu đề, vì vậy kết quả mong đợi là 61 dòng.
 
-## 7. Chạy chương trình ETL
+## 7. Chạy chương trình ETL và kiểm thử
+
+Hiện tại các module **Extract**, **Transform**, **Validation** và **Load** đã được triển khai và kiểm thử thông qua các script trong `tests/`. File `src/main.py` (điều phối toàn bộ pipeline kèm `etl_runs`, `etl_logs`, `etl_quality_reports`) đang được hoàn thiện.
 
 ### 7.1. Kiểm thử Extract
 
 ```bash
-uv run python -m src.main
+uv run python -m tests.test_extract
 ```
 
 Kết quả dự kiến:
 
 ```text
-Students: 60
-Majors: 6
-Payments: 180
+Students extracted: 60
+...
+Majors extracted: 6
+...
+Payments extracted: 180
 ```
 
 ### 7.2. Kiểm thử Transform
@@ -465,34 +482,32 @@ Rejected records: 6
 
 Các bản ghi bị từ chối là dữ liệu lỗi được cài đặt trong bộ dữ liệu kiểm thử. Không tự ý sửa CSV để làm cho tất cả bản ghi hợp lệ.
 
-### 7.4. Chạy pytest
+### 7.4. Kiểm thử Load
 
-Khi các test đã được tổ chức tương thích với pytest:
+Script kiểm thử Load chạy tuần tự Extract → Transform → Validation → Load dữ liệu hợp lệ vào `etl_target` (`majors`, `students`, `payments`) và lưu các bản ghi bị từ chối vào `etl_target.etl_rejected_records`:
 
 ```bash
-uv run pytest
+uv run python -m tests.test_load
 ```
 
-Chạy chi tiết:
+Kết quả mong đợi ở phần tổng hợp:
 
-```bash
-uv run pytest -v
+```text
+[TARGET DATABASE COUNTS]
+Majors:   6
+Students: 48
+Payments: 174
+Rejected records:  18
 ```
 
-Chạy một file test:
+> **Lưu ý:** Nếu chạy `test_load` nhiều lần liên tiếp khi chưa reset `etl_target`, các bảng `majors`, `students`, `payments` dùng UPSERT nên không bị trùng, nhưng `etl_rejected_records` sẽ ghi thêm bản ghi từ chối mới mỗi lần chạy. Nên reset target trước khi test lại từ đầu (xem mục 9).
+
+### 7.5. Về `pytest`
+
+Hiện tại các file trong `tests/` đang viết dưới dạng script có hàm `main()`, chưa chuyển sang test function chuẩn `pytest` (`test_*()`), đồng thời `pyproject.toml` chưa cấu hình `pythonpath = ["."]`. Vì vậy, hiện tại hãy chạy kiểm thử bằng `uv run python -m tests.test_<module>` như các mục trên. Khi đã tổ chức lại theo chuẩn `pytest`, có thể chạy:
 
 ```bash
-uv run pytest tests/test_transform.py -v
-```
-
-```bash
-uv run pytest tests/test_validation.py -v
-```
-
-Chạy test theo tên:
-
-```bash
-uv run pytest -k validation -v
+uv run python -m pytest -v
 ```
 
 ## 8. Các lệnh Docker và MySQL thường dùng
@@ -563,7 +578,7 @@ SELECT COUNT(*) FROM etl_target.payments;
 
 Chỉ thực hiện trên môi trường development.
 
-Nếu đã có module reset database:
+Sử dụng module reset database có sẵn (nhập `RESET` khi được hỏi xác nhận):
 
 ```bash
 uv run python -m src.utils.reset_database
@@ -640,8 +655,8 @@ Không commit các file/thư mục:
 ```text
 .env
 .venv/
+.idea/
 __pycache__/
-.pytest_cache/
 *.pyc
 logs/
 ```

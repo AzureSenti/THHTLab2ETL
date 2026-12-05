@@ -639,47 +639,7 @@ ETL Status: ...
 Các số liệu chưa được kiểm thử phải để trống hoặc đánh dấu chưa xác
 định, không điền số giả định.
 
-## 8. Trạng thái triển khai
-
-  -----------------------------------------------------------------------
-  Giai đoạn               Trạng thái              Ghi chú
-  ----------------------- ----------------------- -----------------------
-  Chuẩn bị môi trường     Hoàn thành              Docker, MySQL, Python
-                                                  environment
-
-  Database schema và dữ   Hoàn thành              Source và Target đã
-  liệu mẫu                                        tạo; dữ liệu seed đã
-                                                  import
-
-  Extract                 Đã xây dựng phần chính  CSV sinh viên đã đọc
-                                                  được 60 dòng; cần xác
-                                                  nhận kết quả cuối của
-                                                  cả ba nguồn
-
-  Transform               Đang thiết kế           Đã xác định ba
-                                                  Transformer
-
-  Validation              Chưa triển khai         Chưa có validator hoàn
-                                                  chỉnh
-
-  Load                    Chưa triển khai         Chưa tích hợp ghi dữ
-                                                  liệu nghiệp vụ
-
-  Logging và Data Quality Chưa triển khai hoàn    Bảng Target đã có
-                          chỉnh                   
-
-  Testing                 Chưa triển khai đầy đủ  Cần unit và integration
-                                                  tests
-
-  Apache Hop              Chưa triển khai         Giai đoạn sau Python
-
-  AWS Glue                Chưa triển khai         Giai đoạn sau Python
-
-  So sánh và báo cáo      Chưa triển khai         Thực hiện sau khi có
-                                                  kết quả ba giải pháp
-  -----------------------------------------------------------------------
-
-## 9. Lộ trình phát triển
+## 8. Lộ trình phát triển
 
 ### Giai đoạn 1 -- Hoàn thiện Extract
 
@@ -760,7 +720,7 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 -   So sánh khả năng bảo trì và vận hành.
 -   Đưa ra kết luận.
 
-## 10. Tiêu chí so sánh ba giải pháp
+## 9. Tiêu chí so sánh ba giải pháp
 
   -----------------------------------------------------------------------
   Tiêu chí          Python            Apache Hop        AWS Glue
@@ -794,7 +754,7 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 -   Cùng cách thống kê kết quả.
 -   Điều kiện môi trường đo hiệu năng được ghi nhận rõ ràng.
 
-## 11. Những vấn đề cần xác nhận và kiểm soát
+## 10. Những vấn đề cần xác nhận và kiểm soát
 
 1.  **Mã ngành trong Source:** xác minh các giá trị `major_code` bằng
     truy vấn chính xác, ví dụ dùng `HEX(major_code)`, trước khi dùng làm
@@ -814,7 +774,7 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 8.  **Bảo toàn dữ liệu nguồn:** không sửa trực tiếp Source trong các
     bước Transform và Validation.
 
-## 12. Quy ước làm việc
+## 11. Quy ước làm việc
 
 Để tránh phát sinh lỗi dây chuyền:
 
@@ -831,30 +791,6 @@ Các số liệu chưa được kiểm thử phải để trống hoặc đánh 
 7.  Khi thay đổi schema, cập nhật code và tài liệu liên quan.
 8.  Không xóa dữ liệu Source khi reset môi trường thử nghiệm.
 
-## 13. Điểm tiếp tục hiện tại
-
-Giai đoạn tiếp theo là **Transform**.
-
-Cấu trúc cần triển khai:
-
-``` text
-src/transform/
-├── __init__.py
-├── student_transformer.py
-├── payment_transformer.py
-└── major_transformer.py
-```
-
-Trước khi viết code cần hoàn tất hai xác nhận:
-
--   Kiểm tra chính xác `major_code` trong MySQL Source.
--   Kiểm tra header và một số dòng đầu của `students.csv`.
-
-Sau đó triển khai và kiểm thử lần lượt ba Transformer. Không thay đổi dữ
-liệu Source.
-
-------------------------------------------------------------------------
-
 ## Kết luận
 
 Lab hướng tới một hệ thống Python ETL có đầy đủ quy trình Extract →
@@ -866,5 +802,6 @@ Sau khi Python ETL hoàn thiện, cùng thiết kế nghiệp vụ và bộ dữ
 pháp được so sánh theo cùng tiêu chí về kiến trúc, độ phức tạp, hiệu
 năng, khả năng mở rộng và bảo trì.
 
-Tài liệu này là bản định hướng tổng thể; trạng thái từng module cần được
-cập nhật theo kết quả triển khai và kiểm thử thực tế.
+Tài liệu này là bản định hướng thiết kế và lộ trình triển khai tổng thể;
+tiến độ thực hiện và kết quả kiểm thử thực tế được theo dõi riêng trong
+`Checklist.md`.
